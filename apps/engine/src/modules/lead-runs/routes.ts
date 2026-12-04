@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createHash } from 'node:crypto';
 import { HnAlgoliaAdapter, type IncomingPost, PRODUCT_PROFILES, StackExchangeAdapter, type FetchLike } from '../signals-ingest';
 import { runDiscovery } from './lead-run.service';
+import { buildCaseSheet, buildSamplePack } from './case-sheet';
 import { PgLeadRunRepository } from './pg-repository';
 
 const RunBody = z.object({
@@ -51,6 +52,19 @@ export function registerLeadRunRoutes(
     const q = z.object({ runId: Uuid.optional() }).strict().safeParse(request.query ?? {});
     if (!q.success) return reply.code(400).send({ error: 'Invalid query' });
     return { leads: await repo.listLeads(s.workspaceId, q.data.runId) };
+  });
+
+  fastify.get('/lead-runs/case-sheet', async (request: any, reply: any) => {
+    const s = await deps.authorize(request, reply, false, 'research:read');
+    if (!s) return;
+    reply.header('Cache-Control', 'no-store');
+    const q = z.object({ runId: Uuid }).strict().safeParse(request.query ?? {});
+    if (!q.success) return reply.code(400).send({ error: 'runId required' });
+    const run = (await repo.listRuns(s.workspaceId)).find((r: any) => r.id === q.data.runId) as any;
+    if (!run) return reply.code(404).send({ error: 'Run not found' });
+    const leads = (await repo.listLeads(s.workspaceId, q.data.runId)) as any[];
+    const name = PRODUCT_PROFILES.find((p) => p.productId === run.product_id)?.displayName ?? run.product_id;
+    return { caseSheet: buildCaseSheet(run, leads, { productName: name }), samplePack: buildSamplePack(leads) };
   });
 
   fastify.post('/lead-runs', async (request: any, reply: any) => {
