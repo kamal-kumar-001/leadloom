@@ -89,7 +89,7 @@ export interface RunOptions {
 export async function runDiscovery(repo: LeadRunRepository, opts: RunOptions) {
   const now = opts.now ?? (() => new Date());
   const matching = new MatchingService();
-  const minScore = opts.minScore ?? 0.4;
+  const minScore = opts.minScore ?? 0.35;
   const maxLeads = opts.maxLeads ?? 50;
   const run = await repo.createRun({
     workspaceId: opts.workspaceId,
