@@ -42,6 +42,19 @@ describe('runDiscovery', () => {
   });
 });
 
+describe('curated notes', () => {
+  it('qualifies a non-matching post only when the collector wrote a note, and labels it', async () => {
+    const repo = new MemoryLeadRunRepository();
+    const a = post('reddit', 'c1', 'Manychat limit', 'https://www.reddit.com/r/Manychat/comments/1/x/');
+    const b = post('reddit', 'c2', 'Totally unrelated', 'https://www.reddit.com/r/x/comments/2/y/');
+    const res = await runDiscovery(repo, { workspaceId: 'w', profile: dm, queries: ['q'], curatedNotes: { 'reddit:c1': 'Asks about ManyChat plan limits for welcome DMs' }, sources: [{ id: 's', search: async () => [a, b] }] });
+    expect(res.qualified).toBe(1);
+    const l = Array.from(repo.leads.values())[0];
+    expect(l.fitReason).toContain('Selected by the collector, not by phrase match');
+    expect(l.matchedTerms).toEqual(['curated']);
+  });
+});
+
 describe('StackExchangeAdapter', () => {
   const a = new StackExchangeAdapter();
   it('normalizes and rejects bad links', () => {

@@ -81,6 +81,8 @@ export interface RunOptions {
   profile: ProductProfile;
   queries: string[];
   sources: RunSource[];
+  /** Collector-written notes keyed `${source}:${externalId}`. A post without a phrase match but with a note qualifies as a curated lead. */
+  curatedNotes?: Record<string, string>;
   minScore?: number;
   maxLeads?: number;
   now?: () => Date;
@@ -115,8 +117,14 @@ export async function runDiscovery(repo: LeadRunRepository, opts: RunOptions) {
           seen.add(key);
           scanned += 1;
           if (/^\s*\[(dead|flagged|deleted|removed)\]\s*$/i.test(post.title) || !(post.title + post.text).trim()) continue;
-          const best = matching.matchPost(post, [opts.profile])[0];
-          if (!best || best.score < minScore) continue;
+          let best = matching.matchPost(post, [opts.profile])[0];
+          const note = opts.curatedNotes?.[key];
+          let curated = false;
+          if ((!best || best.score < minScore) && note) {
+            best = { post, productId: opts.profile.productId, score: 0.3, matchedTerms: ['curated'] } as MatchedSignal;
+            curated = true;
+          }
+          if (!best || best.score < minScore && !curated) continue;
           const policy = generatedReplyPolicy(post);
           const draftable = policy.generation !== 'withheld';
           const { lead, created } = await repo.upsertLead(opts.workspaceId, {
@@ -131,7 +139,7 @@ export async function runDiscovery(repo: LeadRunRepository, opts: RunOptions) {
             postedAt: post.postedAt || null,
             score: best.score,
             matchedTerms: best.matchedTerms,
-            fitReason: fitReason(post, best, opts.profile.displayName),
+            fitReason: curated ? `Selected by the collector, not by phrase match: ${note}. Thread: "${(post.title || post.text).replace(/\s+/g, ' ').trim().slice(0, 90)}"`.slice(0, 400) : fitReason(post, best, opts.profile.displayName),
             status: 'new',
             draftable,
             draftBlockedReason: draftable ? null : policy.reason,
