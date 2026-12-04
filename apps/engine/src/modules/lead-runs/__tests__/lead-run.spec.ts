@@ -23,7 +23,7 @@ describe('runDiscovery', () => {
     expect(res.qualified).toBe(3);
     const run = Array.from(repo.runs.values())[0];
     expect(run.status).toBe('completed');
-    expect(run.threadsScanned).toBe(4);
+    expect(run.threadsScanned).toBe(5);
     const leads = Array.from(repo.leads.values());
     expect(leads.every((l) => l.url.startsWith('https://') && l.fitReason.length > 0)).toBe(true);
     const byId = Object.fromEntries(leads.map((l) => [l.externalId, l]));
