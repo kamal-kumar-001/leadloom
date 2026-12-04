@@ -37,4 +37,14 @@ describe('lead-run routes', () => {
     expect(r.json().threadsScanned).toBe(0);
     expect(sqls.some((s) => s.startsWith('UPDATE lead_runs'))).toBe(true);
   });
+  it('imports browser-collected posts, rejects other hosts, and keeps real counts', async () => {
+    const prisma = { $queryRawUnsafe: async (sql: string) => (sql.includes('RETURNING id') ? [{ id: 'x' }] : []) };
+    const r = await app(prisma).inject({ method: 'POST', url: '/lead-runs/import', payload: { productId: 'dmpilot', collectedFrom: 'reddit search test', posts: [
+      { url: 'https://www.reddit.com/r/Instagram/comments/abc/t/', title: 'Best instagram dm automation for creators?', text: '' },
+      { url: 'https://x.com/a/status/1', title: 'unrelated', text: 'nothing' },
+      { url: 'https://evil.example/p', title: 'instagram dm automation', text: '' },
+    ] } });
+    expect(r.statusCode).toBe(200);
+    expect(r.json()).toMatchObject({ submitted: 3, rejectedUrls: 1, threadsScanned: 2, qualified: 1 });
+  });
 });

@@ -10,7 +10,7 @@
  *   (e.g. a thread they opened and chose to import). Not a scrape/export path.
  */
 
-export type SignalSourceId = 'hackernews' | 'stackexchange' | 'manual';
+export type SignalSourceId = 'hackernews' | 'stackexchange' | 'reddit' | 'x' | 'manual';
 
 export interface IncomingPost {
   source: SignalSourceId;

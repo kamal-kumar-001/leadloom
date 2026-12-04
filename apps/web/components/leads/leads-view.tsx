@@ -24,6 +24,18 @@ export function LeadsView({ runs, leads }: { runs: RunRow[]; leads: LeadRow[] })
     if (res.ok) router.refresh();
   }
 
+  const [importText, setImportText] = useState('');
+  async function importPosts() {
+    setBusy(true); setMsg(null);
+    let parsed: any;
+    try { parsed = JSON.parse(importText); } catch { setBusy(false); setMsg('That is not valid JSON.'); return; }
+    const res = await fetch('/api/lead-runs/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: product, ...parsed }) });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    setMsg(res.ok ? `Import finished: ${data.submitted} submitted, ${data.rejectedUrls} rejected URLs, ${data.threadsScanned} scanned, ${data.qualified} qualified.` : data.error || 'Import failed.');
+    if (res.ok) router.refresh();
+  }
+
   async function decide(draftId: string, decision: 'approved' | 'rejected') {
     const res = await fetch(`/api/lead-runs/drafts/${draftId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision }) });
     const data = await res.json().catch(() => ({}));
@@ -44,6 +56,12 @@ export function LeadsView({ runs, leads }: { runs: RunRow[]; leads: LeadRow[] })
         <button onClick={startRun} disabled={busy} className="rounded bg-accent-loom px-3 py-1 text-sm text-white disabled:opacity-50">{busy ? 'Running...' : 'Start run'}</button>
         {msg && <p role="status" className="text-sm">{msg}</p>}
       </section>
+      <details className="rounded border border-border-subtle p-4">
+        <summary className="cursor-pointer text-sm font-medium">Import posts you collected from Reddit or X</summary>
+        <p className="py-2 text-xs text-text-secondary">{'Paste JSON: {"collectedFrom":"what you searched","posts":[{"url":"https://www.reddit.com/...","title":"...","text":"...","author":"...","postedAt":"2026-12-01T00:00:00Z"}]}. Only reddit.com and x.com links. Each post goes through the same fit check; nothing is padded.'}</p>
+        <textarea aria-label="Collected posts JSON" value={importText} onChange={(e) => setImportText(e.target.value)} rows={6} className="w-full rounded border p-2 font-mono text-xs" />
+        <button onClick={importPosts} disabled={busy || !importText.trim()} className="mt-2 rounded border px-3 py-1 text-sm disabled:opacity-50">Import</button>
+      </details>
       {latest && (
         <section aria-label="Latest run" className="text-sm text-text-secondary">
           Latest run: {latest.status}, {latest.threads_scanned} threads scanned, {latest.qualified} qualified, started {new Date(latest.started_at).toLocaleString()}.

@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { HnAlgoliaAdapter, PRODUCT_PROFILES, StackExchangeAdapter, type FetchLike } from '../signals-ingest';
+import { createHash } from 'node:crypto';
+import { HnAlgoliaAdapter, type IncomingPost, PRODUCT_PROFILES, StackExchangeAdapter, type FetchLike } from '../signals-ingest';
 import { runDiscovery } from './lead-run.service';
 import { PgLeadRunRepository } from './pg-repository';
 
@@ -7,6 +8,18 @@ const RunBody = z.object({
   productId: z.string().min(1).max(40),
   queries: z.array(z.string().trim().min(2).max(120)).min(1).max(6),
 }).strict();
+const ImportBody = z.object({
+  productId: z.string().min(1).max(40),
+  collectedFrom: z.string().trim().min(3).max(200),
+  posts: z.array(z.object({
+    url: z.string().url().max(2000),
+    title: z.string().max(300).default(''),
+    text: z.string().max(4000).default(''),
+    author: z.string().max(120).default(''),
+    postedAt: z.string().max(40).default(''),
+  }).strict()).min(1).max(100),
+}).strict();
+const IMPORT_HOSTS: Record<string, 'reddit' | 'x'> = { 'reddit.com': 'reddit', 'old.reddit.com': 'reddit', 'x.com': 'x', 'twitter.com': 'x' };
 const DecideBody = z.object({ decision: z.enum(['approved', 'rejected']), note: z.string().max(500).optional() }).strict();
 const Uuid = z.string().uuid();
 
@@ -68,6 +81,32 @@ export function registerLeadRunRoutes(
     } finally {
       running.delete(s.workspaceId);
     }
+  });
+
+  // Posts a person collected from their own logged-in browser. Same qualifier, same tables; never fetched by the server.
+  fastify.post('/lead-runs/import', async (request: any, reply: any) => {
+    const s = await deps.authorize(request, reply, true, 'research:write');
+    if (!s) return;
+    const body = ImportBody.safeParse(request.body);
+    if (!body.success) return reply.code(400).send({ error: 'Send productId, collectedFrom and 1-100 posts with https reddit.com or x.com URLs.' });
+    const profile = PRODUCT_PROFILES.find((p) => p.productId === body.data.productId);
+    if (!profile) return reply.code(400).send({ error: 'Unknown product' });
+    const posts: IncomingPost[] = [];
+    let rejected = 0;
+    for (const p of body.data.posts) {
+      let u: URL;
+      try { u = new URL(p.url); } catch { rejected++; continue; }
+      const source = IMPORT_HOSTS[u.hostname.toLowerCase().replace(/^www\./, '')];
+      if (!source || u.protocol !== 'https:' || u.username || u.password) { rejected++; continue; }
+      u.hash = '';
+      posts.push({ source, externalId: createHash('sha256').update(u.origin + u.pathname).digest('hex').slice(0, 24), title: p.title, text: p.text, url: u.href, author: p.author, postedAt: p.postedAt });
+    }
+    if (!posts.length) return reply.code(400).send({ error: 'No valid reddit.com or x.com posts.' });
+    const result = await runDiscovery(repo, {
+      workspaceId: s.workspaceId, profile, queries: [`import: ${body.data.collectedFrom}`],
+      sources: [{ id: 'import', search: async () => posts }],
+    });
+    return { runId: result.runId, submitted: body.data.posts.length, rejectedUrls: rejected, threadsScanned: result.threadsScanned, qualified: result.qualified };
   });
 
   fastify.post('/lead-runs/drafts/:id/decision', async (request: any, reply: any) => {
