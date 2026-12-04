@@ -19,6 +19,7 @@ const ImportBody = z.object({
     author: z.string().max(120).default(''),
     postedAt: z.string().max(40).default(''),
     fitNote: z.string().trim().min(5).max(200).optional(),
+    draft: z.string().trim().min(20).max(2000).optional(),
   }).strict()).min(1).max(100),
 }).strict();
 const IMPORT_HOSTS: Record<string, 'reddit' | 'x'> = { 'reddit.com': 'reddit', 'old.reddit.com': 'reddit', 'x.com': 'x', 'twitter.com': 'x' };
@@ -108,6 +109,7 @@ export function registerLeadRunRoutes(
     if (!profile) return reply.code(400).send({ error: 'Unknown product' });
     const posts: IncomingPost[] = [];
     const curatedNotes: Record<string, string> = {};
+    const handDrafts: Record<string, string> = {};
     let rejected = 0;
     for (const p of body.data.posts) {
       let u: URL;
@@ -117,11 +119,12 @@ export function registerLeadRunRoutes(
       u.hash = '';
       const externalId = createHash('sha256').update(u.origin + u.pathname).digest('hex').slice(0, 24);
       if (p.fitNote) curatedNotes[`${source}:${externalId}`] = p.fitNote;
+      if (p.draft) handDrafts[`${source}:${externalId}`] = p.draft;
       posts.push({ source, externalId, title: p.title, text: p.text, url: u.href, author: p.author, postedAt: p.postedAt });
     }
     if (!posts.length) return reply.code(400).send({ error: 'No valid reddit.com or x.com posts.' });
     const result = await runDiscovery(repo, {
-      workspaceId: s.workspaceId, profile, curatedNotes, queries: [`import: ${body.data.collectedFrom}`],
+      workspaceId: s.workspaceId, profile, curatedNotes, handDrafts, autoDrafts: false, queries: [`import: ${body.data.collectedFrom}`],
       sources: [{ id: 'import', search: async () => posts }],
     });
     return { runId: result.runId, submitted: body.data.posts.length, rejectedUrls: rejected, threadsScanned: result.threadsScanned, qualified: result.qualified };

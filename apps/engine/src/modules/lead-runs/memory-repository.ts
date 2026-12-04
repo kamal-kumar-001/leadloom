@@ -24,6 +24,8 @@ export class MemoryLeadRunRepository implements LeadRunRepository {
     return { lead: stored, created: true };
   }
   async createDraft(_workspaceId: string, draft: Omit<StoredDraft, 'id'>) {
+    const dup = Array.from(this.drafts.values()).find((d) => d.leadId === draft.leadId);
+    if (dup) return dup;
     const stored = { ...draft, id: randomUUID() };
     this.drafts.set(stored.id, stored);
     return stored;

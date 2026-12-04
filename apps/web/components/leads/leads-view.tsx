@@ -58,7 +58,7 @@ export function LeadsView({ runs, leads }: { runs: RunRow[]; leads: LeadRow[] })
       </section>
       <details className="rounded border border-border-subtle p-4">
         <summary className="cursor-pointer text-sm font-medium">Import posts you collected from Reddit or X</summary>
-        <p className="py-2 text-xs text-text-secondary">{'Paste JSON: {"collectedFrom":"what you searched","posts":[{"url":"https://www.reddit.com/...","title":"...","text":"...","author":"...","postedAt":"2026-12-01T00:00:00Z"}]}. Only reddit.com and x.com links. Each post goes through the same fit check; nothing is padded.'}</p>
+        <p className="py-2 text-xs text-text-secondary">{'Paste JSON: {"collectedFrom":"what you searched","posts":[{"url":"https://www.reddit.com/...","title":"...","text":"...","author":"...","postedAt":"2026-12-01T00:00:00Z","fitNote":"optional: why it fits, required for posts that do not match a product phrase","draft":"optional hand-written reply, stored for review only"}]}. Only reddit.com and x.com links. Each post goes through the same fit check; nothing is padded.'}</p>
         <textarea aria-label="Collected posts JSON" value={importText} onChange={(e) => setImportText(e.target.value)} rows={6} className="w-full rounded border p-2 font-mono text-xs" />
         <button onClick={importPosts} disabled={busy || !importText.trim()} className="mt-2 rounded border px-3 py-1 text-sm disabled:opacity-50">Import</button>
       </details>

@@ -83,6 +83,10 @@ export interface RunOptions {
   sources: RunSource[];
   /** Collector-written notes keyed `${source}:${externalId}`. A post without a phrase match but with a note qualifies as a curated lead. */
   curatedNotes?: Record<string, string>;
+  /** When false, no template draft is generated. Default true. */
+  autoDrafts?: boolean;
+  /** Hand-written drafts keyed `${source}:${externalId}`; stored as pending review text, never sent. */
+  handDrafts?: Record<string, string>;
   minScore?: number;
   maxLeads?: number;
   now?: () => Date;
@@ -144,8 +148,27 @@ export async function runDiscovery(repo: LeadRunRepository, opts: RunOptions) {
             draftable,
             draftBlockedReason: draftable ? null : policy.reason,
           });
-          if (!created) continue;
-          if (draftable) {
+          if (!created) {
+            // Already stored: still attach a newly supplied hand-written draft (one per lead; the store ignores a second).
+            const late = opts.handDrafts?.[key];
+            if (draftable && late) {
+              await repo.createDraft(opts.workspaceId, {
+                leadId: lead.id, body: late, claimsUsed: [],
+                fingerprint: createHash('sha256').update(`${late}${post.url}`).digest('hex'),
+                status: 'pending', statusNote: 'hand-written, awaiting review',
+              });
+            }
+            continue;
+          }
+          const hand = opts.handDrafts?.[key];
+          if (draftable && hand) {
+            await repo.createDraft(opts.workspaceId, {
+              leadId: lead.id, body: hand, claimsUsed: [],
+              fingerprint: createHash('sha256').update(`${hand}${post.url}`).digest('hex'),
+              status: 'pending', statusNote: 'hand-written, awaiting review',
+            });
+            lead.status = 'drafted';
+          } else if (draftable && opts.autoDrafts !== false) {
             const facts = SOURCED_PRODUCT_CLAIMS[opts.profile.productId];
             if (facts) {
               const { body, claimsUsed } = composeReplyBody(post, facts);

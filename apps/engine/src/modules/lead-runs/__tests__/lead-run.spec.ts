@@ -55,6 +55,19 @@ describe('curated notes', () => {
   });
 });
 
+describe('hand-written drafts', () => {
+  it('stores a hand draft as pending, and makes no template draft when autoDrafts is false', async () => {
+    const repo = new MemoryLeadRunRepository();
+    const a = post('reddit', 'h1', 'Best instagram dm automation for comment to dm?', 'https://www.reddit.com/r/x/comments/1/x/');
+    const b = post('reddit', 'h2', 'Another instagram dm automation question', 'https://www.reddit.com/r/x/comments/2/y/');
+    await runDiscovery(repo, { workspaceId: 'w', profile: dm, queries: ['q'], autoDrafts: false, handDrafts: { 'reddit:h1': 'A hand written reply that is long enough.' }, sources: [{ id: 's', search: async () => [a, b] }] });
+    const drafts = Array.from(repo.drafts.values());
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0].body).toBe('A hand written reply that is long enough.');
+    expect(drafts[0].statusNote).toContain('hand-written');
+  });
+});
+
 describe('StackExchangeAdapter', () => {
   const a = new StackExchangeAdapter();
   it('normalizes and rejects bad links', () => {
