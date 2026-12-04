@@ -80,6 +80,7 @@ import type { MemberService } from './modules/invitations/members';
 import type { InvitationService } from './modules/invitations/invitation.service';
 import type { MailboxConnectService } from './modules/mailbox-connect/mailbox-connect.service';
 import { z } from 'zod';
+import { registerLeadRunRoutes } from './modules/lead-runs/routes';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
@@ -1276,6 +1277,7 @@ export async function createApplication(services?:RuntimeServices) {
     try{if(query.data.projectId&&(!services.projectRegistry||!await services.projectRegistry.findByIdOrSlug(session.workspaceId,query.data.projectId)))return reply.code(404).send({error:'Project not found'});return {items:await services.intentFixture!.listAnalyses(session.workspaceId,query.data.projectId)};}catch(error){return researchFailure(reply,error);}
    });
   }
+  if(services.prisma)registerLeadRunRoutes(fastify,{authorize,prisma:services.prisma});
   if(services.projectRegistry){
    fastify.post('/agent/project/research/hn-search',async(request:any,reply:any)=>{
     const session=await authorize(request,reply,false,HN_SEARCH_SCOPE);if(!session)return;
