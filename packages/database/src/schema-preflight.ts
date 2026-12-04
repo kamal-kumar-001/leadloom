@@ -5,6 +5,10 @@ export interface Queryable {
 }
 
 export const REQUIRED_SCHEMA_SPECS: Record<string, string[]> = {
+  lead_runs:['id','workspace_id','product_id','sources','queries','threads_scanned','qualified','status','started_at','finished_at'],
+  leads:['id','workspace_id','run_id','source','external_id','product_id','url','title','excerpt','author','posted_at','score','matched_terms','fit_reason','status','draftable','draft_blocked_reason','created_at','updated_at'],
+  lead_drafts:['id','workspace_id','lead_id','body','claims_used','fingerprint','status','status_note','created_at','decided_at'],
+
   project_growth_watches:['id','workspace_id','project_id','experiment_id','requested_by','authorized_by','requested_interval_minutes','interval_minutes','state','revision','next_due_at','last_checked_at','last_digest','last_entry_id','blocked_reason','created_at','updated_at'],
   experiment_create_receipts:['workspace_id','request_id','project_id','payload_hash','experiment_id','created_at'],
   waterfall_runs:['id','workspace_id','table_id','column_id','request_id','requested_by','payload_hash','config_snapshot','created_at'],

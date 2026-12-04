@@ -1,7 +1,7 @@
 /** Destination rules are checked facts, not authorization to post on any channel. */
 export interface GeneratedReplyPolicy {
   generation:'withheld'|'unreviewed';
-  code:'hn_human_only'|'channel_review_required';
+  code:'hn_human_only'|'se_human_only'|'channel_review_required';
   reason:string;
   sourceUrl:string|null;
   checkedAt:string|null;
@@ -12,6 +12,11 @@ export function generatedReplyPolicy(post:{source:string;url:string}):GeneratedR
     generation:'withheld',code:'hn_human_only',
     reason:'Hacker News prohibits generated or AI-edited posts/comments and automated posting. Keep this result for research; write any HN text yourself without AI generation or editing.',
     sourceUrl:'https://news.ycombinator.com/newsguidelines.html',checkedAt:'2026-11-22',
+  };
+  if(post.source==='stackexchange'||host==='stackoverflow.com'||host.endsWith('.stackoverflow.com')||host==='stackexchange.com'||host.endsWith('.stackexchange.com'))return{
+    generation:'withheld',code:'se_human_only',
+    reason:'Stack Overflow does not allow generative AI tools to produce content for the site. Keep this result for research; write any answer yourself.',
+    sourceUrl:'https://stackoverflow.com/help/gen-ai-policy',checkedAt:'2026-12-04',
   };
   return{generation:'unreviewed',code:'channel_review_required',reason:'Channel rules have not been checked. Suggested words are private, unreviewed text, not permission or readiness to post.',sourceUrl:null,checkedAt:null};
 }

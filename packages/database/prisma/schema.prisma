@@ -521,3 +521,61 @@ model ExperimentCreateReceipt {
  @@id([workspaceId,requestId])
  @@map("experiment_create_receipts")
 }
+
+// Discovery runs and leads. FKs are enforced in SQL (migration 20261219_lead_runs).
+model LeadRun {
+  id             String    @id @db.Uuid
+  workspaceId    String    @map("workspace_id") @db.Uuid
+  productId      String    @map("product_id")
+  sources        String[]
+  queries        String[]
+  threadsScanned Int       @default(0) @map("threads_scanned")
+  qualified      Int       @default(0)
+  status         String    @default("running")
+  startedAt      DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt     DateTime? @map("finished_at") @db.Timestamptz
+
+  @@unique([id, workspaceId])
+  @@map("lead_runs")
+}
+
+model Lead {
+  id                 String    @id @db.Uuid
+  workspaceId        String    @map("workspace_id") @db.Uuid
+  runId              String    @map("run_id") @db.Uuid
+  source             String
+  externalId         String    @map("external_id")
+  productId          String    @map("product_id")
+  url                String
+  title              String    @default("")
+  excerpt            String    @default("")
+  author             String    @default("")
+  postedAt           DateTime? @map("posted_at") @db.Timestamptz
+  score              Decimal   @db.Decimal(4, 3)
+  matchedTerms       String[]  @map("matched_terms")
+  fitReason          String    @map("fit_reason")
+  status             String    @default("new")
+  draftable          Boolean   @default(true)
+  draftBlockedReason String?   @map("draft_blocked_reason")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([workspaceId, source, externalId, productId])
+  @@unique([id, workspaceId])
+  @@map("leads")
+}
+
+model LeadDraft {
+  id          String    @id @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  leadId      String    @unique @map("lead_id") @db.Uuid
+  body        String
+  claimsUsed  String[]  @map("claims_used")
+  fingerprint String    @db.Char(64)
+  status      String    @default("pending")
+  statusNote  String    @default("") @map("status_note")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  decidedAt   DateTime? @map("decided_at") @db.Timestamptz
+
+  @@map("lead_drafts")
+}
