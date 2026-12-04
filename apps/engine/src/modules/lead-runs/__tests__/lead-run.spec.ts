@@ -13,12 +13,13 @@ describe('runDiscovery', () => {
     const reddit = post('manual', 'r1', 'Best instagram dm automation for comment to dm?', 'https://www.reddit.com/r/x/comments/abc/t/');
     const hn = post('hackernews', '42', 'Ask HN: instagram auto reply to comments tool?', 'https://news.ycombinator.com/item?id=42');
     const so = post('stackexchange', '7', 'How to do instagram auto reply to comments', 'https://stackoverflow.com/questions/7/x');
+    const dead = post('hackernews', '44', '[dead]', 'https://news.ycombinator.com/item?id=44');
     const noise = post('hackernews', '43', 'Rust 2.0 released', 'https://news.ycombinator.com/item?id=43');
     const res = await runDiscovery(repo, {
       workspaceId: 'w1', profile: dm, queries: ['q1', 'q2'],
-      sources: [{ id: 'fake', search: async () => [reddit, hn, so, noise] }],
+      sources: [{ id: 'fake', search: async () => [reddit, hn, so, noise, dead] }],
     });
-    expect(res.threadsScanned).toBe(4);
+    expect(res.threadsScanned).toBe(5);
     expect(res.qualified).toBe(3);
     const run = Array.from(repo.runs.values())[0];
     expect(run.status).toBe('completed');

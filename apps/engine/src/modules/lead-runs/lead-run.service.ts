@@ -114,6 +114,7 @@ export async function runDiscovery(repo: LeadRunRepository, opts: RunOptions) {
           if (seen.has(key)) continue;
           seen.add(key);
           scanned += 1;
+          if (/^\s*\[(dead|flagged|deleted|removed)\]\s*$/i.test(post.title) || !(post.title + post.text).trim()) continue;
           const best = matching.matchPost(post, [opts.profile])[0];
           if (!best || best.score < minScore) continue;
           const policy = generatedReplyPolicy(post);
