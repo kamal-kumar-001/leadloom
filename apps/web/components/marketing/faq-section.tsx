@@ -8,36 +8,32 @@ import { Reveal } from './reveal';
  * about live vs coming soon and never invent prices, dates or capabilities. */
 const FAQS = [
   {
-    q: 'Is LeadLoom live?',
-    a: 'Yes, in early access. Today you can create a workspace, save tables and store provider keys. Enrichment, approval review, the idea validator and sending are labeled coming soon until they ship.',
+    q: 'What does LeadLoom do?',
+    a: 'It finds public posts from people asking for something like your product, shows why each one fits with a link to the post, and drafts a reply you can edit and approve.',
   },
   {
-    q: 'What does LeadLoom cost?',
-    a: 'Pricing has not been announced, and early access is free. One decision is final: you pay data and email providers directly at their own prices. LeadLoom does not resell marked up credits.',
+    q: 'Does it post or send anything for me?',
+    a: 'No. Nothing is posted or sent. You approve a reply and post it yourself. Posting for you is not built.',
   },
   {
-    q: 'Why bring my own provider keys?',
-    a: 'Credit based platforms resell provider data at a markup. With your own keys you pay Apollo, Hunter, OpenAI and the rest directly, at their published prices, and you keep the relationship.',
+    q: 'Is a person involved?',
+    a: 'Yes, for now. Picking the best posts and writing the replies is done by hand. That is how we keep the leads real and the replies honest.',
   },
   {
-    q: 'Does LeadLoom send emails for me?',
-    a: 'Not yet. Sending is being built behind an approval step where you review the exact message for every recipient. Until that ships, LeadLoom sends nothing at all.',
+    q: 'How many leads will I get?',
+    a: 'A run today finds roughly 10 to 20 good fits from public communities. We would rather show you few real ones than many weak ones.',
   },
   {
-    q: 'Which providers does LeadLoom support?',
-    a: 'Apollo, Hunter, AnyMail Finder, Dropcontact, Prospeo, OpenAI, Anthropic, DeepSeek, Groq and Perplexity. You can store keys for all ten today, encrypted at rest; live enrichment runs are coming soon.',
+    q: 'How do replies stay honest?',
+    a: 'Each reply answers the question first, says who you are, and mentions your product as one option. If your product is not a fit, the reply says so.',
   },
   {
-    q: 'How are my keys stored?',
-    a: 'Sealed with AES-256-GCM envelope encryption at rest. After you save a key it is never displayed again, only masked.',
+    q: 'Who is it for?',
+    a: 'Founders with a working product who need their first customers and would rather talk to people who are already asking.',
   },
   {
-    q: 'Do you automate LinkedIn or X?',
-    a: 'No. LinkedIn has no official API for sequenced direct messages, and LeadLoom does not automate personal accounts or scrape sessions.',
-  },
-  {
-    q: 'Who is LeadLoom for?',
-    a: 'Founders and small GTM teams who run their own outbound and want signal first research without resold data credits.',
+    q: 'What does it cost?',
+    a: 'Early access is free. Pricing has not been announced.',
   },
 ];
 

@@ -30,16 +30,16 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: 'LeadLoom — Find the accounts already showing buying signals',
+  title: 'LeadLoom — Find the people already asking for what you built',
   description:
-    'LeadLoom is the early access workspace for founders and small GTM teams: save lead research in tables, store your own provider keys with AES-256-GCM encryption, and pay providers directly. Enrichment, approval review and sending ship next, clearly labeled until they are live.',
+    'Give LeadLoom your product page. It reads public posts, shows who is asking for something like it and why they fit, and drafts a reply for each one. You approve every reply.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'LeadLoom — Find the accounts already showing buying signals',
+    title: 'LeadLoom — Find the people already asking for what you built',
     description:
-      'Early access: saved tables, encrypted storage for your own provider keys, and honest live or coming soon labels on every feature.',
+      'Find real public posts from people asking for your product, with why they fit and a reply waiting for your approval. Nothing is sent without you.',
     type: 'website',
   },
 };

@@ -3,15 +3,10 @@
 import React, { useEffect } from 'react';
 import { SmoothScrollProvider } from '../../components/marketing/smooth-scroll-provider';
 import { SiteNav } from '../../components/marketing/site-nav';
-import { Reveal } from '../../components/marketing/reveal';
-import { TaglineReveal } from '../../components/marketing/tagline-reveal';
+import { ExampleSection } from '../../components/marketing/example-section';
+import { TodaySection } from '../../components/marketing/today-section';
 import { HeroSection } from '../../components/marketing/hero-section';
-import { ProofStrip } from '../../components/marketing/proof-strip';
-import { ProblemSolution } from '../../components/marketing/problem-solution';
-import { LiveGrid } from '../../components/marketing/live-grid';
 import { StepsSection } from '../../components/marketing/steps-section';
-import { ByokSection } from '../../components/marketing/byok-section';
-import { PricingSection } from '../../components/marketing/pricing-section';
 import { FaqSection } from '../../components/marketing/faq-section';
 import { FinalCta } from '../../components/marketing/final-cta';
 import { SiteFooter } from '../../components/marketing/site-footer';
@@ -61,22 +56,9 @@ export default function MarketingPage() {
 
         <main id="main">
           <HeroSection />
-          <ProofStrip />
-
-          {/* Tagline reveal (skill B11, mandatory) */}
-          <section className="px-4 py-24 sm:px-6 sm:py-32">
-            <Reveal className="mx-auto max-w-[680px] text-center">
-              <h2 className="heading-2 text-text-primary">
-                <TaglineReveal text="Your next customer is already signaling. The only question is who sees it first." />
-              </h2>
-            </Reveal>
-          </section>
-
-          <ProblemSolution />
-          <LiveGrid />
           <StepsSection />
-          <ByokSection />
-          <PricingSection />
+          <ExampleSection />
+          <TodaySection />
           <FaqSection />
           <FinalCta />
         </main>

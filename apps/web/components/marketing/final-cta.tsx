@@ -15,11 +15,8 @@ export function FinalCta() {
         }}
       />
       <Reveal className="relative mx-auto max-w-[680px] text-center">
-        <h2 className="heading-1">Create your workspace today</h2>
-        <p className="body-2 mt-4">
-          Saved tables and provider key storage are live. Enrichment, the idea
-          validator and sending join next. Free while in early access.
-        </p>
+        <h2 className="heading-1">See who is asking for your product</h2>
+        <p className="body-2 mt-4">Early access is free. Create a workspace and tell us what you built.</p>
         <div className="mt-8 flex justify-center">
           <EmailCta id="bottom" />
         </div>

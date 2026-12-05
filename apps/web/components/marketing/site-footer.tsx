@@ -16,11 +16,8 @@ export function SiteFooter() {
           <span className="caption-1 text-text-muted">© 2026 LeadLoom. All rights reserved.</span>
         </span>
         <nav className="flex items-center gap-6" aria-label="Footer">
-          <a href="#live" className="caption-1 text-text-muted transition-colors duration-300 motion-base hover:text-text-primary">
-            What is live
-          </a>
-          <a href="#pricing" className="caption-1 text-text-muted transition-colors duration-300 motion-base hover:text-text-primary">
-            Pricing
+          <a href="#today" className="caption-1 text-text-muted transition-colors duration-300 motion-base hover:text-text-primary">
+            What works today
           </a>
           <a href="#faq" className="caption-1 text-text-muted transition-colors duration-300 motion-base hover:text-text-primary">
             FAQ

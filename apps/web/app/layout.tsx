@@ -8,14 +8,14 @@ const siteUrl = getProductionBaseUrl();
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  title: 'LeadLoom — Signal-driven outbound with your own keys',
-  description: 'Weave buying signals into qualified revenue at wholesale BYOK API cost.',
+  title: 'LeadLoom — Find the people already asking for what you built',
+  description: 'Find public posts from people asking for your product, with why they fit and a reply for you to approve.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'LeadLoom — Signal-driven outbound with your own keys',
-    description: 'Weave buying signals into qualified revenue at wholesale BYOK API cost.',
+    title: 'LeadLoom — Find the people already asking for what you built',
+    description: 'Find public posts from people asking for your product, with why they fit and a reply for you to approve.',
     ...(siteUrl ? { url: siteUrl } : {}),
     siteName: 'LeadLoom',
     type: 'website',
